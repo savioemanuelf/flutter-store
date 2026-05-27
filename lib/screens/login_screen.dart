@@ -1,11 +1,54 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_store/screens/products_screen.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
-  static const Color _primaryColor = Color(0xFF3D5AFE);
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
 
+class _LoginScreenState extends State<LoginScreen> {
+  static const Color _primaryColor = Color(0xFF3D5AFE);
   static const Color _backgroundColor = Color(0xFFF7F1F7);
+
+  // Credenciais esperadas (valores fixos)
+  static const String _expectedUser = 'admin';
+  static const String _expectedPassword = 'admin123';
+
+  final TextEditingController _userController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _userController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _handleLogin() {
+    final user = _userController.text.trim();
+    final password = _passwordController.text;
+
+    setState(() {
+      if (user.isEmpty || password.isEmpty) {
+        _errorMessage = 'Preencha todos os campos';
+      } else if (user != _expectedUser || password != _expectedPassword) {
+        _errorMessage = 'Credenciais inválidas';
+      } else {
+        _errorMessage = null;
+      }
+    });
+
+    if (_errorMessage == null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const ProductsScreen()),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +72,29 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 32),
-                  _buildTextField(hint: 'usuário'),
+                  _buildTextField(
+                    controller: _userController,
+                    label: 'usuário',
+                  ),
                   const SizedBox(height: 12),
-                  _buildTextField(hint: 'senha', obscureText: true),
-                  const SizedBox(height: 16),
+                  _buildTextField(
+                    controller: _passwordController,
+                    label: 'senha',
+                    obscureText: true,
+                  ),
+                  const SizedBox(height: 8),
+                  if (_errorMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _errorMessage!,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
                   _buildLoginButton(),
                   const SizedBox(height: 16),
                   _buildLinkButton('Esqueceu a senha?'),
@@ -46,11 +108,16 @@ class LoginScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTextField({required String hint, bool obscureText = false}) {
+  Widget _buildTextField({
+    required TextEditingController controller,
+    required String label,
+    bool obscureText = false,
+  }) {
     return TextField(
+      controller: controller,
       obscureText: obscureText,
       decoration: InputDecoration(
-        hintText: hint,
+        labelText: label,
         filled: true,
         fillColor: Colors.white,
         contentPadding: const EdgeInsets.symmetric(
@@ -69,7 +136,7 @@ class LoginScreen extends StatelessWidget {
       width: double.infinity,
       height: 50,
       child: ElevatedButton(
-        onPressed: () {},
+        onPressed: _handleLogin,
         style: ElevatedButton.styleFrom(
           backgroundColor: _primaryColor,
           foregroundColor: Colors.white,
