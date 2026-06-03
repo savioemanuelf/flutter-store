@@ -1,18 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_store/models/product.dart';
 
 class ProductCard extends StatelessWidget {
-  final String name;
-  final String description;
-  final double price;
-  final IconData icon;
+  final Product product;
 
-  const ProductCard({
-    super.key,
-    required this.name,
-    required this.description,
-    required this.price,
-    required this.icon,
-  });
+  const ProductCard({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -27,47 +19,93 @@ class ProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Ícone do produto
+            // Imagem do produto
             Expanded(
               flex: 3,
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0F0F0),
+                    color: const Color(0xFFF7F7F7),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 48,
-                    color: const Color(0xFF555555),
+                  child: Image.network(
+                    product.image,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.broken_image,
+                      size: 48,
+                      color: Color(0xFFAAAAAA),
+                    ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            // Nome do produto
-            Text(
-              name,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF333333),
+            // Categoria
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8EAF6),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                product.category,
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: Color(0xFF3D5AFE),
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(height: 4),
-            // Descrição do produto
-            Expanded(
-              flex: 2,
-              child: Text(
-                description,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF777777),
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            // Nome do produto
+            Text(
+              product.title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF333333),
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            // Descrição do produto
+            Text(
+              product.description,
+              style: const TextStyle(
+                fontSize: 11,
+                color: Color(0xFF777777),
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 4),
+            // Rating
+            Row(
+              children: [
+                const Icon(Icons.star, size: 14, color: Color(0xFFFFC107)),
+                const SizedBox(width: 2),
+                Text(
+                  product.ratingRate.toStringAsFixed(1),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF555555),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  '(${product.ratingCount})',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF999999),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 8),
             // Preço e botão Comprar
@@ -76,7 +114,7 @@ class ProductCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'R\$ ${price.toStringAsFixed(2)}',
+                    'R\$ ${product.price.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -90,7 +128,8 @@ class ProductCard extends StatelessWidget {
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('$name adicionado ao carrinho!'),
+                        content:
+                            Text('${product.title} adicionado ao carrinho!'),
                         duration: const Duration(seconds: 1),
                       ),
                     );
